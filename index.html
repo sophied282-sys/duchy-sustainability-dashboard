@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duchy of Cornwall — Sustainability Dashboard 2024/25</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#F5F0E8;--warm-white:#FAF8F4;--tan:#E8E0D0;--tan-dark:#C8BBA8;
+  --mustard:#C9A84C;--mustard-lt:#E8D49A;--mustard-dk:#8C6E2A;
+  --green-dk:#3A5C30;--green-mid:#567A48;--green-lt:#8AAF72;--green-pale:#D6E8C8;
+  --plum:#6B5B78;--plum-lt:#C4B4D0;--plum-pale:#EDE8F2;
+  --navy:#1B3557;--text-dark:#2A2420;--text-mid:#5C5248;--text-muted:#9A8E82;
+  --red:#8B3A3A;--red-pale:#F2E4E4;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text-dark);min-height:100vh}
+.page-header{background:var(--warm-white);border-bottom:1px solid var(--tan);padding:20px 32px 0}
+.header-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.org-name{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:var(--text-dark);letter-spacing:0.04em;line-height:1}
+.org-sub{font-size:11px;color:var(--text-muted);letter-spacing:0.12em;text-transform:uppercase;margin-top:4px}
+.report-year{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--mustard-dk);font-weight:500}
+.net-zero-badge{display:inline-block;background:var(--green-dk);color:#fff;font-size:10px;letter-spacing:0.08em;padding:3px 10px;border-radius:2px;margin-top:4px}
+.nav-tabs{display:flex;gap:0}
+.nav-tab{font-size:11px;padding:8px 16px;color:var(--text-muted);border-bottom:2px solid transparent;cursor:pointer;letter-spacing:0.04em;transition:all 0.2s;user-select:none}
+.nav-tab.active{color:var(--green-dk);border-bottom-color:var(--mustard);font-weight:500}
+.nav-tab:hover:not(.active){color:var(--text-dark)}
+.page{display:none}
+.page.active{display:block;animation:fadePage 0.3s ease}
+@keyframes fadePage{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.canvas{padding:24px 32px;display:flex;flex-direction:column;gap:20px}
+/* KPI */
+.kpi-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.kpi{background:var(--warm-white);border:1px solid var(--tan);border-radius:3px;padding:14px 16px;position:relative;overflow:hidden;transition:transform 0.2s}
+.kpi:hover{transform:translateY(-2px)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--tan-dark)}
+.kpi.k-mustard::before{background:var(--mustard)}
+.kpi.k-green::before{background:var(--green-dk)}
+.kpi.k-plum::before{background:var(--plum)}
+.kpi.k-red::before{background:var(--red)}
+.kpi-label{font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:6px}
+.kpi-value{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:400;color:var(--text-dark);line-height:1}
+.kpi-unit{font-size:10px;color:var(--text-muted);margin-top:2px}
+.kpi-delta{font-size:11px;margin-top:5px}
+.delta-down{color:var(--green-dk)}
+.delta-up{color:var(--red)}
+.delta-warn{color:var(--mustard-dk)}
+/* Cards */
+.card{background:var(--warm-white);border:1px solid var(--tan);border-radius:3px;padding:20px;transition:box-shadow 0.2s}
+.card:hover{box-shadow:0 4px 16px rgba(42,36,32,0.06)}
+.card-label{font-size:9px;text-transform:uppercase;letter-spacing:0.12em;color:var(--text-muted);margin-bottom:4px}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;color:var(--text-dark);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--tan)}
+.card-title span{color:var(--mustard-dk)}
+/* Insight blocks */
+.insight{display:flex;flex-direction:column;gap:10px}
+.insight-block{padding:10px 12px;border-radius:2px;border-left:3px solid var(--mustard)}
+.insight-block.green{border-left-color:var(--green-dk);background:var(--green-pale)}
+.insight-block.warn{border-left-color:var(--mustard);background:#FBF5E6}
+.insight-block.plum{border-left-color:var(--plum);background:var(--plum-pale)}
+.insight-block.red{border-left-color:var(--red);background:var(--red-pale)}
+.insight-head{font-size:11px;font-weight:500;color:var(--text-dark);margin-bottom:3px}
+.insight-body{font-size:10px;color:var(--text-mid);line-height:1.6}
+/* Layouts */
+.mid-row{display:grid;grid-template-columns:3fr 2fr;gap:16px}
+.bot-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.full-row{display:grid;grid-template-columns:1fr;gap:16px}
+/* Legend */
+.legend{display:flex;gap:14px;margin-top:10px;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text-mid)}
+.leg-sq{width:10px;height:10px;border-radius:1px;flex-shrink:0}
+/* Tables */
+.dt{width:100%;border-collapse:collapse;font-size:11px}
+.dt th{text-align:left;padding:6px 8px;font-size:9px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);border-bottom:1px solid var(--tan);font-weight:400}
+.dt td{padding:7px 8px;border-bottom:1px solid var(--tan);color:var(--text-mid);vertical-align:middle}
+.dt tr:last-child td{border-bottom:none}
+.dt td.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--text-dark);font-weight:500}
+.dt td.pos{text-align:right;color:var(--red);font-weight:500}
+.dt td.neg{text-align:right;color:var(--green-dk);font-weight:500}
+.dt tr.total td{font-weight:500;color:var(--text-dark);background:var(--cream);border-top:1px solid var(--tan-dark)}
+.dt tr.section-hdr td{background:var(--cream);font-size:9px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);padding:8px 8px 4px}
+/* Mini bar in table */
+.mini-bar-bg{background:var(--tan);border-radius:1px;height:4px;margin-top:3px;min-width:60px}
+.mini-bar-fill{height:4px;border-radius:1px}
+/* Progress */
+.prog-item{margin-bottom:12px}
+.prog-row{display:flex;justify-content:space-between;margin-bottom:4px}
+.prog-name{font-size:10px;color:var(--text-mid)}
+.prog-val{font-size:10px;font-weight:500}
+.prog-bg{background:var(--tan);border-radius:2px;height:6px}
+.prog-fill{height:6px;border-radius:2px;transition:width 1.2s ease}
+/* Tooltip */
+.tooltip{position:fixed;pointer-events:none;background:var(--text-dark);color:var(--warm-white);font-size:10px;line-height:1.5;padding:8px 10px;border-radius:3px;box-shadow:0 8px 20px rgba(42,36,32,0.18);opacity:0;transform:translateY(4px);transition:opacity 0.15s ease,transform 0.15s ease;z-index:9999;max-width:240px}
+.tooltip.show{opacity:1;transform:translateY(0)}
+.tip{cursor:help}
+/* Footer */
+.footer{background:var(--warm-white);border-top:1px solid var(--tan);padding:12px 32px;display:flex;justify-content:space-between;align-items:center}
+.footer-txt{font-size:10px;color:var(--text-muted)}
+/* Overview chart */
+.ov-chart-wrap{width:100%;padding:8px 0 0}
+.ov-chart{position:relative;height:220px}
+.ov-y{position:absolute;left:0;top:0;width:52px;height:190px}
+.ov-y span{position:absolute;right:8px;font-size:10px;color:var(--text-muted);transform:translateY(50%)}
+.ov-plot{position:absolute;left:52px;right:8px;top:0;height:190px;border-left:1px solid var(--tan);border-bottom:1px solid var(--tan);overflow:visible}
+.ov-gridline{position:absolute;left:0;right:0;height:1px;background:rgba(200,187,168,0.4)}
+.ov-bar{position:absolute;bottom:0;border-radius:2px 2px 0 0;cursor:pointer}
+.ov-bar-label{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:11px;font-weight:500;text-align:center;white-space:nowrap}
+.ov-bar-label small{display:block;font-size:9px;font-weight:400;color:var(--text-muted)}
+.ov-x-label{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:10px;color:var(--text-mid);white-space:nowrap;text-align:center}
+.ov-x-label span{display:block;font-size:9px;color:var(--text-muted)}
+/* Donut */
+.donut-wrap{display:flex;align-items:center;gap:16px}
+.dl-wrap{display:flex;flex-direction:column;gap:7px;flex:1}
+.dl{display:flex;align-items:center;gap:7px}
+.dl-dot{width:8px;height:8px;border-radius:1px;flex-shrink:0}
+.dl-txt{font-size:10px;color:var(--text-mid);flex:1;line-height:1.3}
+.dl-pct{font-size:11px;font-weight:500;color:var(--text-dark)}
+/* Activity bar chart */
+.act-chart{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+.act-row{display:flex;align-items:center;gap:8px}
+.act-label{font-size:10px;color:var(--text-mid);width:180px;flex-shrink:0;text-align:right}
+.act-bar-bg{flex:1;background:var(--tan);border-radius:2px;height:16px;position:relative;overflow:hidden}
+.act-bar-fill{height:100%;border-radius:2px;transition:width 0.8s ease}
+.act-val{font-size:10px;font-weight:500;color:var(--text-dark);width:60px;text-align:right;flex-shrink:0}
+.act-chg{font-size:9px;width:44px;text-align:right;flex-shrink:0}
+/* Nature metrics */
+.nature-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.nature-card{background:var(--cream);border-radius:3px;padding:12px;border:1px solid var(--tan)}
+.nature-card-val{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--text-dark);line-height:1;margin-bottom:2px}
+.nature-card-label{font-size:10px;color:var(--text-mid);line-height:1.4}
+.nature-card-sub{font-size:9px;color:var(--text-muted);margin-top:3px}
+/* Timeline */
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--tan)}
+.tl-item:last-child{border-bottom:none}
+.tl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.tl-month{font-size:10px;font-weight:500;color:var(--text-dark);width:60px;flex-shrink:0}
+.tl-txt{font-size:10px;color:var(--text-mid);line-height:1.5}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.kpi{animation:fadeUp 0.4s ease both}
+.kpi:nth-child(1){animation-delay:0.05s}.kpi:nth-child(2){animation-delay:0.1s}
+.kpi:nth-child(3){animation-delay:0.15s}.kpi:nth-child(4){animation-delay:0.2s}
+.kpi:nth-child(5){animation-delay:0.25s}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="header-top">
+    <div>
+      <div class="org-name">Duchy of Cornwall</div>
+      <div class="org-sub">Sustainability Performance · GHG & Nature · 2024/25</div>
+    </div>
+    <div style="text-align:right">
+      <div class="report-year">Integrated Impact Report 2024/25</div>
+      <div class="net-zero-badge">Net Zero Target: 2032</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" data-page="overview">Executive overview</div>
+    <div class="nav-tab" data-page="scope12">Scope 1 & 2 detail</div>
+    <div class="nav-tab" data-page="scope3">Scope 3 breakdown</div>
+    <div class="nav-tab" data-page="nature">Nature & land</div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PAGE 1: OVERVIEW ═══════════════════ -->
+<div id="overview" class="page active">
+<div class="canvas">
+
+  <div class="kpi-strip">
+    <div class="kpi tip" data-tip="Net GHG emissions 2024/25: 194,246 tCO₂e. This is gross Scope 1+2+3 minus carbon removals of 29,257 tCO₂e. Source: Duchy Integrated Impact Report 2025.">
+      <div class="kpi-label">Net emissions 2024/25</div>
+      <div class="kpi-value">194,246</div>
+      <div class="kpi-unit">tCO₂e (net of removals)</div>
+      <div class="kpi-delta delta-down">↓ vs 196,155 in 2023/24</div>
+    </div>
+    <div class="kpi k-green tip" data-tip="The 2019/20 baseline was restated in the 2025 report to 234,771 tCO₂e — up from the previously reported 197,491 — due to inclusion of peatland emissions. This changes the reduction story significantly.">
+      <div class="kpi-label">vs restated baseline</div>
+      <div class="kpi-value">−17.3%</div>
+      <div class="kpi-unit">Restated baseline: 234,771 tCO₂e</div>
+      <div class="kpi-delta delta-down">↓ 40,525 tCO₂e reduction</div>
+    </div>
+    <div class="kpi k-mustard tip" data-tip="Carbon removals include woodland sequestration, marine assets and renewable electricity generation. Up from 28,246 tCO₂e in 2023/24.">
+      <div class="kpi-label">Carbon removals 2024/25</div>
+      <div class="kpi-value">29,257</div>
+      <div class="kpi-unit">tCO₂e sequestered</div>
+      <div class="kpi-delta delta-down">↑ +1,011 vs 2023/24</div>
+    </div>
+    <div class="kpi k-plum tip" data-tip="Farming and degraded peatland alone account for 82% of the Duchy's total emissions — this is the central challenge for net zero delivery. Source: 2025 report materiality section.">
+      <div class="kpi-label">Farming & peatland share</div>
+      <div class="kpi-value">82%</div>
+      <div class="kpi-unit">of total gross emissions</div>
+      <div class="kpi-delta delta-warn">Land use is the defining challenge</div>
+    </div>
+    <div class="kpi k-red tip" data-tip="Duchy operational emissions (Scope 1 & 2) were 358 tCO₂e in 2024/25, up marginally from 347 in 2023/24. These represent less than 0.2% of total emissions — the estate's direct operations are not the primary challenge.">
+      <div class="kpi-label">Duchy operational (S1&2)</div>
+      <div class="kpi-value">358</div>
+      <div class="kpi-unit">tCO₂e — direct operations</div>
+      <div class="kpi-delta delta-up">↑ +11 vs 2023/24 (347)</div>
+    </div>
+  </div>
+
+  <div class="mid-row">
+    <div class="card">
+      <div class="card-label">Net zero trajectory</div>
+      <div class="card-title">Actual net emissions vs <span>required path to 2032</span></div>
+      <div class="ov-chart-wrap">
+        <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px">tCO₂e</div>
+        <div class="ov-chart">
+          <div class="ov-y">
+            <span style="top:0px">240k</span>
+            <span style="top:38px">200k</span>
+            <span style="top:76px">160k</span>
+            <span style="top:114px">120k</span>
+            <span style="top:152px">80k</span>
+            <span style="top:190px">0</span>
+          </div>
+          <div class="ov-plot" id="ov-plot">
+            <div class="ov-gridline" style="top:38px"></div>
+            <div class="ov-gridline" style="top:76px"></div>
+            <div class="ov-gridline" style="top:114px"></div>
+            <div class="ov-gridline" style="top:152px"></div>
+            <!-- bars: scale 240k = 190px, so 1k = 0.79px -->
+            <!-- 2019/20 restated baseline 234,771 = 185px -->
+            <div class="ov-bar tip" data-tip="2019/20 restated baseline: 234,771 tCO₂e. Note: baseline was restated in 2025 to include peatland emissions." style="left:4%;width:12%;height:185px;background:var(--tan-dark)">
+              <div class="ov-bar-label" style="color:var(--text-mid)">234,771<small>tCO₂e</small></div>
+              <div class="ov-x-label">2019/20<span>Restated baseline</span></div>
+            </div>
+            <!-- 2023/24: 196,155 = 155px -->
+            <div class="ov-bar tip" data-tip="2023/24 net emissions: 196,155 tCO₂e. Previously reported as headline figure." style="left:24%;width:12%;height:155px;background:var(--mustard)">
+              <div class="ov-bar-label">196,155<small>tCO₂e</small></div>
+              <div class="ov-x-label">2023/24<span>Prior year</span></div>
+            </div>
+            <!-- 2024/25: 194,246 = 153px -->
+            <div class="ov-bar tip" data-tip="2024/25 net emissions: 194,246 tCO₂e. A reduction of 1,909 tCO₂e from 2023/24." style="left:44%;width:12%;height:153px;background:var(--green-mid)">
+              <div class="ov-bar-label" style="color:var(--green-dk)">194,246<small>tCO₂e</small></div>
+              <div class="ov-x-label" style="color:var(--green-dk);font-weight:500">2024/25<span>Latest</span></div>
+            </div>
+            <!-- Net zero target 2032 = 0 -->
+            <div style="position:absolute;left:75%;width:12%;bottom:0;border:2px dashed var(--green-dk);border-radius:2px;height:32px;display:flex;align-items:center;justify-content:center">
+              <span style="font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--green-dk);font-weight:500">0</span>
+            </div>
+            <div style="position:absolute;left:75%;width:12%;bottom:-28px;text-align:center;font-size:10px;color:var(--green-dk);font-weight:500">2032<span style="display:block;font-size:9px;font-weight:400;color:var(--text-muted)">Net zero target</span></div>
+            <!-- trajectory arrow -->
+            <svg style="position:absolute;left:56%;top:100px;width:20%;height:80px;overflow:visible" viewBox="0 0 100 80">
+              <defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="var(--green-dk)"/></marker></defs>
+              <line x1="0" y1="0" x2="90" y2="75" stroke="var(--green-dk)" stroke-width="1.5" stroke-dasharray="4,4" marker-end="url(#arr)"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="legend" style="margin-top:36px">
+        <div class="leg"><div class="leg-sq" style="background:var(--tan-dark)"></div>Restated 2019/20 baseline</div>
+        <div class="leg"><div class="leg-sq" style="background:var(--mustard)"></div>2023/24</div>
+        <div class="leg"><div class="leg-sq" style="background:var(--green-mid)"></div>2024/25 (latest)</div>
+        <div class="leg"><div class="leg-sq" style="border:2px dashed var(--green-dk);background:transparent"></div>2032 net zero target</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Key findings 2024/25</div>
+      <div class="card-title">What the data tells us</div>
+      <div class="insight">
+        <div class="insight-block green">
+          <div class="insight-head">−17.3% vs restated baseline — real progress</div>
+          <div class="insight-body">The restated baseline (234,771 tCO₂e) now includes peatland, giving a fuller picture. On this basis, net emissions are down 17.3% — a materially better story than the old 0.7% figure.</div>
+        </div>
+        <div class="insight-block warn">
+          <div class="insight-head">Farming & peatland = 82% of total</div>
+          <div class="insight-body">Land use and farming (125,165 tCO₂e) and peatland (36,860 tCO₂e) dominate the footprint. Net zero is a land management challenge, not an energy efficiency one.</div>
+        </div>
+        <div class="insight-block green">
+          <div class="insight-head">75 farms engaged, 65% reducing emissions</div>
+          <div class="insight-body">75 farms (~40% of let farms) have received at least two emissions reports. Of those, 65% are actively reducing. The data collection and engagement programme is working.</div>
+        </div>
+        <div class="insight-block plum">
+          <div class="insight-head">Peatland restoration scaling up</div>
+          <div class="insight-body">Over 800 hectares of Dartmoor peatland restored (~8% of degraded area). Peatland is both a significant emission source and the Duchy's biggest restoration opportunity.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bot-row">
+    <div class="card">
+      <div class="card-label">Emissions trend</div>
+      <div class="card-title">Net GHG 2019/20 → 2024/25</div>
+      <table class="dt">
+        <tr><th>Year</th><th style="text-align:right">Net tCO₂e</th><th style="text-align:right">vs Baseline</th></tr>
+        <tr><td>2019/20 (restated)</td><td class="num">234,771</td><td class="num">—</td></tr>
+        <tr><td>2023/24</td><td class="num">196,155</td><td class="neg">−16.5%</td></tr>
+        <tr class="total"><td>2024/25</td><td class="num">194,246</td><td class="neg">−17.3%</td></tr>
+      </table>
+      <div style="margin-top:12px;padding:8px 10px;background:var(--cream);border-radius:2px;border-left:2px solid var(--green-dk)">
+        <div style="font-size:10px;color:var(--text-mid);line-height:1.6">Carbon removals grew to <strong>29,257 tCO₂e</strong> in 2024/25 through woodlands, marine assets and renewable electricity — up from 29,247 tCO₂e in prior year.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Investment in sustainability</div>
+      <div class="card-title">Where money is going</div>
+      <div class="nature-grid">
+        <div class="nature-card">
+          <div class="nature-card-val">£2.8m</div>
+          <div class="nature-card-label">Environmental initiatives</div>
+          <div class="nature-card-sub">Net zero, future farming, woodland programmes</div>
+        </div>
+        <div class="nature-card">
+          <div class="nature-card-val">£10m+</div>
+          <div class="nature-card-label">Community development</div>
+          <div class="nature-card-sub">Nansledan, Poundbury projects</div>
+        </div>
+        <div class="nature-card">
+          <div class="nature-card-val">3MW</div>
+          <div class="nature-card-label">Renewable energy capacity</div>
+          <div class="nature-card-sub">Installed across the estate</div>
+        </div>
+        <div class="nature-card">
+          <div class="nature-card-val">49</div>
+          <div class="nature-card-label">Properties retrofitted</div>
+          <div class="nature-card-sub">Since 2019/20 — insulation, heat pumps, windows</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Financial performance</div>
+      <div class="card-title">Estate overview 2024/25</div>
+      <div class="nature-grid">
+        <div class="nature-card">
+          <div class="nature-card-val">£22.9m</div>
+          <div class="nature-card-label">Distributable surplus</div>
+          <div class="nature-card-sub">Passed to HRH The Duke of Cornwall</div>
+        </div>
+        <div class="nature-card">
+          <div class="nature-card-val">£1,109m</div>
+          <div class="nature-card-label">Net assets</div>
+          <div class="nature-card-sub">Including £1,081m investment property</div>
+        </div>
+        <div class="nature-card">
+          <div class="nature-card-val">52,173</div>
+          <div class="nature-card-label">Hectares across 19 counties</div>
+          <div class="nature-card-sub">200+ equipped farms</div>
+        </div>
+        <div class="nature-card">
+          <div class="nature-card-val">3,100+</div>
+          <div class="nature-card-label">Homes at Poundbury & Nansledan</div>
+          <div class="nature-card-sub">+ 2,500 proposed at Faversham</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════ PAGE 2: SCOPE 1 & 2 ═══════════════════ -->
+<div id="scope12" class="page">
+<div class="canvas">
+
+  <div class="kpi-strip">
+    <div class="kpi k-green tip" data-tip="Duchy operational emissions (Scope 1 & 2) 2024/25: 358 tCO₂e. This includes all direct combustion (gas, oil, biomass) and purchased electricity for Duchy-owned buildings.">
+      <div class="kpi-label">Total Duchy ops 2024/25</div>
+      <div class="kpi-value">358</div>
+      <div class="kpi-unit">tCO₂e Scope 1 & 2</div>
+      <div class="kpi-delta delta-up">↑ +11 vs 2023/24 (347)</div>
+    </div>
+    <div class="kpi k-mustard tip" data-tip="Duchy operational emissions represent just 0.18% of total gross emissions. The operational estate is almost decarbonised — the challenge is entirely in Scope 3 value chain.">
+      <div class="kpi-label">% of total emissions</div>
+      <div class="kpi-value">&lt;0.2%</div>
+      <div class="kpi-unit">of gross portfolio footprint</div>
+      <div class="kpi-delta delta-down">Operations nearly decarbonised</div>
+    </div>
+    <div class="kpi tip" data-tip="49 Duchy properties have been retrofitted since 2019/20 with insulation, window replacements and heat pump installations to reduce operational energy use.">
+      <div class="kpi-label">Properties retrofitted</div>
+      <div class="kpi-value">49</div>
+      <div class="kpi-unit">since 2019/20</div>
+      <div class="kpi-delta delta-down">Insulation, heat pumps, windows</div>
+    </div>
+    <div class="kpi k-plum tip" data-tip="3MW of renewable energy capacity is installed across the estate, contributing to the market-based Scope 2 reduction through on-site generation.">
+      <div class="kpi-label">Renewable capacity</div>
+      <div class="kpi-value">3MW</div>
+      <div class="kpi-unit">installed across estate</div>
+      <div class="kpi-delta delta-down">Solar, wind on Duchy properties</div>
+    </div>
+    <div class="kpi k-green tip" data-tip="The London office gas boiler was replaced in 2023/24, contributing to a 15% reduction in GHGs from London office heating and hot water. Source: 2025 Annual Report.">
+      <div class="kpi-label">London office heating</div>
+      <div class="kpi-value">−15%</div>
+      <div class="kpi-unit">GHG reduction 2023/24</div>
+      <div class="kpi-delta delta-down">Gas boiler replaced with heat pump</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-label">Scope 1 & 2 breakdown</div>
+      <div class="card-title">Operational emissions by source — <span>all years published</span></div>
+      <table class="dt">
+        <tr><th>Emission source</th><th>Unit</th><th style="text-align:right">2019/20 L</th><th style="text-align:right">2019/20 M</th><th style="text-align:right">2023/24 L</th><th style="text-align:right">2023/24 M</th><th style="text-align:right">2024/25</th></tr>
+        <tr class="section-hdr"><td colspan="7">Scope 1 — Direct combustion</td></tr>
+        <tr class="tip" data-tip="Natural gas, heating oil in Duchy-owned buildings. Includes Bath and London offices, rural estate buildings.">
+          <td>Buildings — fossil fuels</td><td style="color:var(--text-muted);font-size:9px">tCO₂e</td>
+          <td class="num">92</td><td class="num">32</td><td class="num">103</td><td class="num">45</td><td class="num">—</td>
+        </tr>
+        <tr class="tip" data-tip="Wood fuel boilers across the estate. Biogenic CO₂ is out of scope per GHG Protocol — only the small non-biogenic portion is counted here.">
+          <td>Buildings — biomass fuels</td><td style="color:var(--text-muted);font-size:9px">tCO₂e</td>
+          <td class="num">17</td><td class="num">17</td><td class="num">11</td><td class="num">11</td><td class="num">—</td>
+        </tr>
+        <tr class="tip" data-tip="Farm machinery, estate vehicles, plant and equipment operated directly by the Duchy (not tenants). Red diesel, petrol, diesel.">
+          <td>Non-stationary fuels</td><td style="color:var(--text-muted);font-size:9px">tCO₂e</td>
+          <td class="num">45</td><td class="num">45</td><td class="num">62</td><td class="num">62</td><td class="num">—</td>
+        </tr>
+        <tr class="section-hdr"><td colspan="7">Scope 2 — Purchased electricity</td></tr>
+        <tr class="tip" data-tip="Location-based uses the UK grid average emission factor. Market-based reflects the Duchy's actual electricity tariff — the near-zero figure reflects a renewable energy supply contract.">
+          <td>Electricity (purchased)</td><td style="color:var(--text-muted);font-size:9px">tCO₂e</td>
+          <td class="num">190</td><td class="num">14</td><td class="num">181</td><td class="num">7</td><td class="num">—</td>
+        </tr>
+        <tr class="total">
+          <td colspan="2">Total Scope 1 & 2</td>
+          <td class="num">343</td><td class="num">108</td><td class="num">357</td><td class="num">125</td><td class="num">358</td>
+        </tr>
+      </table>
+      <div style="margin-top:8px;font-size:9px;color:var(--text-muted)">L = location-based · M = market-based · 2024/25 operational figure from Integrated Impact Report 2025. Full L/M breakdown not yet published for 2024/25.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Energy consumption</div>
+      <div class="card-title">Buildings energy use — <span>MWh by fuel type</span></div>
+      <table class="dt" style="margin-bottom:16px">
+        <tr><th>Source</th><th style="text-align:right">2019/20</th><th style="text-align:right">2021/22</th><th style="text-align:right">2022/23</th><th style="text-align:right">2023/24</th></tr>
+        <tr><td>Gas</td><td class="num">325</td><td class="num">356</td><td class="num">346</td><td class="num">358</td></tr>
+        <tr><td>Electricity</td><td class="num">748</td><td class="num">596</td><td class="num">775</td><td class="num">875</td></tr>
+        <tr><td>Oil</td><td class="num">129</td><td class="num">106</td><td class="num">90</td><td class="num">124</td></tr>
+        <tr class="total"><td>Total</td><td class="num">1,202</td><td class="num">1,058</td><td class="num">1,212</td><td class="num">1,357</td></tr>
+      </table>
+      <div class="insight-block green">
+        <div class="insight-head">Why Scope 1&2 is not the main story</div>
+        <div class="insight-body">At 358 tCO₂e, Duchy operational emissions are less than 0.2% of the total footprint. The renewable electricity tariff keeps Scope 2 near-zero on a market basis. The focus now is entirely on engaging ~700 tenant farmers and managing peatland — where 82% of emissions originate.</div>
+      </div>
+      <div style="margin-top:10px" class="insight-block warn">
+        <div class="insight-head">What drives the small Scope 1 increase</div>
+        <div class="insight-body">Non-stationary fuel use rose from 45 to 62 tCO₂e between 2019/20 and 2023/24, likely reflecting increased estate management activity. The London boiler replacement in 2023/24 cut heating emissions by 15% in that building.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-row">
+    <div class="card">
+      <div class="card-label">Retrofit programme</div>
+      <div class="card-title">Property energy improvements since 2019/20</div>
+      <div class="three-col">
+        <div class="insight-block green">
+          <div class="insight-head">49 properties retrofitted</div>
+          <div class="insight-body">Works include improved insulation, double and triple glazing, replacement of oil boilers with air source heat pumps, and solar PV installation. Priority given to highest-consuming properties.</div>
+        </div>
+        <div class="insight-block warn">
+          <div class="insight-head">Heat pump roll-out ongoing</div>
+          <div class="insight-body">Air source heat pumps are replacing gas and oil boilers across rural properties. Effectiveness depends on building fabric quality — insulation upgrades are a pre-requisite in many older estate buildings.</div>
+        </div>
+        <div class="insight-block plum">
+          <div class="insight-head">EV charging infrastructure</div>
+          <div class="insight-body">EV charging points being installed across the estate as part of wider low-carbon infrastructure investment. Combined with renewable electricity tariff, this supports near-zero transport emissions for Duchy staff vehicles.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════ PAGE 3: SCOPE 3 ═══════════════════ -->
+<div id="scope3" class="page">
+<div class="canvas">
+
+  <div class="kpi-strip">
+    <div class="kpi k-red tip" data-tip="Land use and farming produced 125,165 tCO₂e in 2024/25, down from 130,440 in 2023/24. This is the single largest category and includes tenant farm emissions (enteric fermentation, soils, fertiliser).">
+      <div class="kpi-label">Land use & farming 2024/25</div>
+      <div class="kpi-value">125,165</div>
+      <div class="kpi-unit">tCO₂e</div>
+      <div class="kpi-delta delta-down">↓ −5,275 vs 2023/24 (130,440)</div>
+    </div>
+    <div class="kpi k-plum tip" data-tip="Peatland emissions: 36,860 tCO₂e in 2024/25, down from 37,211 in 2023/24. Degraded peatland releases CO₂ — restoration through the South West Peatland Partnership is reducing this. 800+ hectares restored so far (~8% of degraded area).">
+      <div class="kpi-label">Peatland emissions 2024/25</div>
+      <div class="kpi-value">36,860</div>
+      <div class="kpi-unit">tCO₂e</div>
+      <div class="kpi-delta delta-down">↓ −351 vs 2023/24 (37,211)</div>
+    </div>
+    <div class="kpi k-mustard tip" data-tip="Construction emissions: 9,264 tCO₂e in 2024/25, down from 11,059 in 2023/24. Includes embodied carbon in new builds at Poundbury, Nansledan and other estate works.">
+      <div class="kpi-label">Construction 2024/25</div>
+      <div class="kpi-value">9,264</div>
+      <div class="kpi-unit">tCO₂e</div>
+      <div class="kpi-delta delta-down">↓ −1,795 vs 2023/24</div>
+    </div>
+    <div class="kpi k-green tip" data-tip="Financial investments: 8,235 tCO₂e in 2024/25, down from 10,608 in 2023/24. These are financed emissions attributable to the Duchy's investment portfolio — a growing area of corporate GHG accounting.">
+      <div class="kpi-label">Financial investments 2024/25</div>
+      <div class="kpi-value">8,235</div>
+      <div class="kpi-unit">tCO₂e</div>
+      <div class="kpi-delta delta-down">↓ −2,373 vs 2023/24</div>
+    </div>
+    <div class="kpi tip" data-tip="75 farms (approximately 40% of let farms) have received at least two farm emissions reports. Of those, 65% are actively reducing emissions. This is the key programme for tackling the largest emission source.">
+      <div class="kpi-label">Farms with emissions reports</div>
+      <div class="kpi-value">75</div>
+      <div class="kpi-unit">~40% of let farms</div>
+      <div class="kpi-delta delta-down">65% of those are reducing</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-label">Emissions by activity</div>
+      <div class="card-title">Full Scope 3 breakdown — <span>2024/25 vs 2023/24</span></div>
+      <!-- Horizontal bar chart -->
+      <div class="act-chart">
+        <div style="display:flex;gap:8px;margin-bottom:6px;font-size:9px;color:var(--text-muted)">
+          <div style="width:180px;text-align:right">Activity</div>
+          <div style="flex:1">Scale (max 130k)</div>
+          <div style="width:60px;text-align:right">tCO₂e</div>
+          <div style="width:44px;text-align:right">YoY</div>
+        </div>
+        <!-- Land use & farming: 125,165 / 130,000 = 96% -->
+        <div class="act-row tip" data-tip="Land use and farming: 125,165 tCO₂e. Includes tenant farm enteric fermentation (livestock methane), soil N₂O, synthetic fertiliser, and farm energy. The dominant emission source — down 4% from 2023/24.">
+          <div class="act-label">Land use & farming</div>
+          <div class="act-bar-bg"><div class="act-bar-fill" style="width:96%;background:var(--red)"></div></div>
+          <div class="act-val">125,165</div><div class="act-chg neg">−4.0%</div>
+        </div>
+        <!-- Peatland: 36,860 / 130,000 = 28% -->
+        <div class="act-row tip" data-tip="Peatland: 36,860 tCO₂e. Degraded peatland on Dartmoor and other Duchy land releases CO₂. Restoration programme underway — 800+ hectares restored through South West Peatland Partnership.">
+          <div class="act-label">Peatland</div>
+          <div class="act-bar-bg"><div class="act-bar-fill" style="width:28%;background:var(--plum)"></div></div>
+          <div class="act-val">36,860</div><div class="act-chg neg">−0.9%</div>
+        </div>
+        <!-- Construction: 9,264 / 130,000 = 7.1% -->
+        <div class="act-row tip" data-tip="Construction: 9,264 tCO₂e. Embodied carbon in new homes and estate infrastructure. Poundbury and Nansledan are the primary contributors.">
+          <div class="act-label">Construction</div>
+          <div class="act-bar-bg"><div class="act-bar-fill" style="width:7%;background:var(--mustard-dk)"></div></div>
+          <div class="act-val">9,264</div><div class="act-chg neg">−16.2%</div>
+        </div>
+        <!-- Financial investments: 8,235 / 130,000 = 6.3% -->
+        <div class="act-row tip" data-tip="Financial investments: 8,235 tCO₂e. Financed emissions from the Duchy's £121m investment portfolio — a growing area of sustainability accounting under PCAF methodology.">
+          <div class="act-label">Financial investments</div>
+          <div class="act-bar-bg"><div class="act-bar-fill" style="width:6%;background:var(--mustard)"></div></div>
+          <div class="act-val">8,235</div><div class="act-chg neg">−22.4%</div>
+        </div>
+        <!-- Urban commercial: 6,620 / 130,000 = 5.1% -->
+        <div class="act-row tip" data-tip="Urban commercial property: 6,620 tCO₂e. Energy use in commercial properties leased to urban tenants — London, Poundbury commercial etc.">
+          <div class="act-label">Urban commercial property</div>
+          <div class="act-bar-bg"><div class="act-bar-fill" style="width:5%;background:var(--green-mid)"></div></div>
+          <div class="act-val">6,620</div><div class="act-chg pos">+1.1%</div>
+        </div>
+        <!-- Rural commercial: 4,488 / 130,000 = 3.5% -->
+        <div class="act-row tip" data-tip="Rural commercial property: 4,488 tCO₂e. Farm buildings, rural offices, workshops leased to tenants.">
+          <div class="act-label">Rural commercial property</div>
+          <div class="act-bar-bg"><div class="act-bar-fill" style="width:3.5%;background:var(--green-lt)"></div></div>
+          <div class="act-val">4,488</div><div class="act-chg pos">+6.2%</div>
+        </div>
+        <!-- Residential: 3,407 / 130,000 = 2.6% -->
+        <div class="act-row tip" data-tip="Residential property: 3,407 tCO₂e. Energy use in Duchy-owned homes leased to residential tenants. Down 17% from 2023/24 — likely reflects retrofit improvements and tenant behaviour change.">
+          <div class="act-label">Residential property</div>
+          <div class="act-bar-bg"><div class="act-bar-fill" style="width:2.6%;background:var(--plum-lt)"></div></div>
+          <div class="act-val">3,407</div><div class="act-chg neg">−17.1%</div>
+        </div>
+        <!-- Trading enterprises: 1,688 / 130,000 = 1.3% -->
+        <div class="act-row tip" data-tip="Trading enterprises: 1,688 tCO₂e. Holiday lets, farm shops, nursery and other Duchy commercial activities.">
+          <div class="act-label">Trading enterprises</div>
+          <div class="act-bar-bg"><div class="act-bar-fill" style="width:1.3%;background:var(--tan-dark)"></div></div>
+          <div class="act-val">1,688</div><div class="act-chg neg">−21.5%</div>
+        </div>
+        <!-- Duchy operational: 358 / 130,000 = 0.28% -->
+        <div class="act-row tip" data-tip="Duchy operational (Scope 1 & 2): 358 tCO₂e. Direct operations — estate management, offices, staff vehicles. Less than 0.2% of total.">
+          <div class="act-label">Duchy operational (S1&2)</div>
+          <div class="act-bar-bg"><div class="act-bar-fill" style="width:0.28%;background:var(--navy)"></div></div>
+          <div class="act-val">358</div><div class="act-chg pos">+3.2%</div>
+        </div>
+        <!-- Other rural & marine: negative -->
+        <div class="act-row tip" data-tip="Other rural and marine assets: −1,838 tCO₂e. A negative figure — these assets are net carbon sinks, including marine seagrass, saltmarsh and some woodland.">
+          <div class="act-label">Other rural & marine (sink)</div>
+          <div class="act-bar-bg"><div class="act-bar-fill" style="width:1.4%;background:var(--green-dk)"></div></div>
+          <div class="act-val" style="color:var(--green-dk)">−1,838</div><div class="act-chg neg">−0.5%</div>
+        </div>
+        <div style="border-top:1px solid var(--tan);margin-top:6px;padding-top:6px;display:flex;gap:8px">
+          <div style="width:180px;text-align:right;font-size:10px;font-weight:500;color:var(--text-dark)">GROSS TOTAL</div>
+          <div style="flex:1"></div>
+          <div class="act-val" style="font-weight:500">223,503</div>
+          <div class="act-chg neg" style="font-weight:500;font-size:10px">−4.1%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Tenant farm engagement</div>
+      <div class="card-title">The critical programme — <span>farming emissions reduction</span></div>
+      <div class="insight">
+        <div class="insight-block green">
+          <div class="insight-head">Land use & farming down 4% year-on-year</div>
+          <div class="insight-body">From 130,440 to 125,165 tCO₂e — a reduction of 5,275 tCO₂e in one year. The tenant farm engagement programme is delivering measurable results.</div>
+        </div>
+        <div class="insight-block warn">
+          <div class="insight-head">75 farms, 65% reducing — 60% still to engage</div>
+          <div class="insight-body">Approximately 40% of let farms have received two or more emissions reports. Of those engaged, 65% are reducing. Scaling engagement to the remaining ~125 farms is the central challenge for 2025/26 and beyond.</div>
+        </div>
+        <div class="insight-block plum">
+          <div class="insight-head">Seven focus farms leading the way</div>
+          <div class="insight-body">Seven farms are acting as innovation leaders — trying regenerative practices, creating habitat, reducing inputs. Together they created over 400 hectares of new habitat in 2024/25. Their learnings are being shared across the estate.</div>
+        </div>
+        <div class="insight-block green">
+          <div class="insight-head">Peatland restoration: 800+ hectares</div>
+          <div class="insight-body">In partnership with the South West Peatland Partnership, 800+ hectares of Dartmoor peatland have been restored (~8% of degraded area). Restored peat holds water, captures carbon, and protects rare wetland habitats.</div>
+        </div>
+      </div>
+      <div style="margin-top:14px;padding:10px 12px;background:var(--cream);border-radius:2px;border-left:2px solid var(--tan-dark)">
+        <div style="font-size:10px;font-weight:500;color:var(--text-dark);margin-bottom:3px">Emission factors used (DEFRA 2024)</div>
+        <div style="font-size:9px;color:var(--text-muted);line-height:1.6">Agricultural emissions calculated using IPCC Tier 1 factors and DEFRA conversion factors. Peatland emissions use IPCC wetland methodology. All figures market-based where applicable.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════ PAGE 4: NATURE & LAND ═══════════════════ -->
+<div id="nature" class="page">
+<div class="canvas">
+
+  <div class="kpi-strip">
+    <div class="kpi k-green tip" data-tip="The Duchy has a target to improve natural capital by 30% by 2030 and 50% by 2050. Natural capital includes soils, habitats, water quality, biodiversity, woodland, and marine assets across 52,173 hectares.">
+      <div class="kpi-label">Natural capital target</div>
+      <div class="kpi-value">+30%</div>
+      <div class="kpi-unit">by 2030 · +50% by 2050</div>
+      <div class="kpi-delta delta-down">Programme underway across 52,173 ha</div>
+    </div>
+    <div class="kpi k-mustard tip" data-tip="Carbon removals increased to 29,257 tCO₂e in 2024/25, from 29,247 in prior year. Sources: Duchy woodlands, marine assets (seagrass, saltmarsh), and renewable electricity generation.">
+      <div class="kpi-label">Carbon removals 2024/25</div>
+      <div class="kpi-value">29,257</div>
+      <div class="kpi-unit">tCO₂e removed annually</div>
+      <div class="kpi-delta delta-down">Woodlands, marine, renewables</div>
+    </div>
+    <div class="kpi tip" data-tip="Over 800 hectares of Dartmoor peatland have been restored through the South West Peatland Partnership — approximately 8% of the total degraded peatland area on Duchy land.">
+      <div class="kpi-label">Peatland restored</div>
+      <div class="kpi-value">800+</div>
+      <div class="kpi-unit">hectares on Dartmoor</div>
+      <div class="kpi-delta delta-down">~8% of degraded area</div>
+    </div>
+    <div class="kpi k-plum tip" data-tip="Seven focus farms are leading regenerative agriculture across the estate, creating over 400 hectares of new habitat in 2024/25 between them.">
+      <div class="kpi-label">New habitat created 2024/25</div>
+      <div class="kpi-value">400+</div>
+      <div class="kpi-unit">hectares by focus farms</div>
+      <div class="kpi-delta delta-down">7 focus farms leading change</div>
+    </div>
+    <div class="kpi k-green tip" data-tip="Water voles were reintroduced to the Duchy estate in Cornwall in September 2024, in collaboration with the Keep it Wild Trust. Young curlews released as part of a five-year recovery project were tracked in the Algarve in November 2024.">
+      <div class="kpi-label">Species reintroductions</div>
+      <div class="kpi-value">2</div>
+      <div class="kpi-unit">species programmes 2024/25</div>
+      <div class="kpi-delta delta-down">Water voles · Curlews</div>
+    </div>
+  </div>
+
+  <div class="mid-row">
+    <div class="card">
+      <div class="card-label">Carbon removal sources</div>
+      <div class="card-title">How the Duchy sequesters carbon — <span>29,257 tCO₂e annually</span></div>
+      <table class="dt" style="margin-bottom:16px">
+        <tr><th>Removal source</th><th>Mechanism</th><th style="text-align:right">tCO₂e</th><th style="text-align:right">Notes</th></tr>
+        <tr class="tip" data-tip="Duchy woodlands across 19 counties sequester carbon through tree growth. Wistman's Wood on Dartmoor is being doubled in size — first saplings planted March 2025.">
+          <td>Woodland sequestration</td><td style="font-size:9px;color:var(--text-muted)">Tree growth</td><td class="num">~26,000</td><td style="font-size:9px;color:var(--text-muted)">Est. primary source</td>
+        </tr>
+        <tr class="tip" data-tip="Marine assets including restored saltmarsh along the River Dart (4 hectares restored December 2024) and seagrass beds act as blue carbon sinks.">
+          <td>Marine & coastal assets</td><td style="font-size:9px;color:var(--text-muted)">Blue carbon</td><td class="num">~1,800</td><td style="font-size:9px;color:var(--text-muted)">Saltmarsh, seagrass</td>
+        </tr>
+        <tr class="tip" data-tip="Renewable electricity generated on the estate (3MW capacity) displaces grid electricity and is counted as a removal under market-based accounting.">
+          <td>Renewable electricity</td><td style="font-size:9px;color:var(--text-muted)">Grid displacement</td><td class="num">~1,457</td><td style="font-size:9px;color:var(--text-muted)">3MW installed capacity</td>
+        </tr>
+        <tr class="total"><td colspan="2">Total removals 2024/25</td><td class="num">29,257</td><td style="font-size:9px;color:var(--text-muted)">Source: 2025 report</td></tr>
+      </table>
+      <div class="insight-block green">
+        <div class="insight-head">Wistman's Wood expansion — March 2025</div>
+        <div class="insight-body">The first saplings for doubling the size of Wistman's Wood — one of Britain's most ancient oak woodlands on Dartmoor — were planted in March 2025. This is a long-term sequestration and biodiversity project aligned with the Duchy's natural capital targets.</div>
+      </div>
+      <div style="margin-top:10px" class="insight-block plum">
+        <div class="insight-head">Saltmarsh restoration — River Dart</div>
+        <div class="insight-body">December 2024: 13 organisations including the Duchy restored ~4 hectares of saltmarsh along the River Dart, Devon. Saltmarsh sequesters carbon at up to 10× the rate of woodland per hectare and provides critical coastal flood protection.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Natural capital targets</div>
+      <div class="card-title">Progress against strategic goals</div>
+      <div style="margin-top:4px">
+        <div class="prog-item">
+          <div class="prog-row">
+            <span class="prog-name">Natural capital improvement — target +30% <em style="font-style:normal;color:var(--text-muted)">by 2030</em></span>
+            <span class="prog-val" style="color:var(--mustard-dk)">In progress</span>
+          </div>
+          <div class="prog-bg"><div class="prog-fill" style="width:35%;background:var(--mustard)"></div></div>
+          <div style="font-size:9px;color:var(--text-muted);margin-top:3px">Baseline audit established · geospatial tracking ongoing across 52,173 ha</div>
+        </div>
+        <div class="prog-item">
+          <div class="prog-row">
+            <span class="prog-name">Natural capital improvement — target +50% <em style="font-style:normal;color:var(--text-muted)">by 2050</em></span>
+            <span class="prog-val" style="color:var(--mustard-dk)">In progress</span>
+          </div>
+          <div class="prog-bg"><div class="prog-fill" style="width:16%;background:var(--mustard)"></div></div>
+        </div>
+        <div class="prog-item">
+          <div class="prog-row">
+            <span class="prog-name">Peatland restoration — Dartmoor</span>
+            <span class="prog-val" style="color:var(--green-dk)">800+ ha restored</span>
+          </div>
+          <div class="prog-bg"><div class="prog-fill" style="width:8%;background:var(--green-mid)"></div></div>
+          <div style="font-size:9px;color:var(--text-muted);margin-top:3px">~8% of degraded peatland area · South West Peatland Partnership</div>
+        </div>
+        <div class="prog-item">
+          <div class="prog-row">
+            <span class="prog-name">Net GHG reduction vs restated baseline</span>
+            <span class="prog-val" style="color:var(--green-dk)">−17.3%</span>
+          </div>
+          <div class="prog-bg"><div class="prog-fill" style="width:17%;background:var(--green-dk)"></div></div>
+          <div style="font-size:9px;color:var(--text-muted);margin-top:3px">194,246 vs 234,771 restated baseline · requires ~100% further reduction by 2032</div>
+        </div>
+        <div class="prog-item">
+          <div class="prog-row">
+            <span class="prog-name">Carbon removals growth</span>
+            <span class="prog-val" style="color:var(--green-dk)">29,257 tCO₂e</span>
+          </div>
+          <div class="prog-bg"><div class="prog-fill" style="width:65%;background:var(--green-lt)"></div></div>
+          <div style="font-size:9px;color:var(--text-muted);margin-top:3px">Growing year-on-year · woodlands, marine, renewables</div>
+        </div>
+        <div class="prog-item">
+          <div class="prog-row">
+            <span class="prog-name">Farms enrolled in emissions programme</span>
+            <span class="prog-val" style="color:var(--green-dk)">75 farms (~40%)</span>
+          </div>
+          <div class="prog-bg"><div class="prog-fill" style="width:40%;background:var(--green-dk)"></div></div>
+          <div style="font-size:9px;color:var(--text-muted);margin-top:3px">65% of enrolled farms actively reducing · target: 100% enrolled</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-row">
+    <div class="card">
+      <div class="card-label">2024/25 nature highlights</div>
+      <div class="card-title">Key milestones across the estate this year</div>
+      <div class="three-col">
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot" style="background:var(--green-dk)"></div><div><div class="tl-month">Sep 2024</div><div class="tl-txt">Water voles reintroduced to Duchy estate in Cornwall — first time on this land. Collaboration with Keep it Wild Trust.</div></div></div>
+          <div class="tl-item"><div class="tl-dot" style="background:var(--green-mid)"></div><div><div class="tl-month">Nov 2024</div><div class="tl-txt">Young curlews from the five-year recovery programme tracked successfully in the Algarve — population recovery on track.</div></div></div>
+          <div class="tl-item"><div class="tl-dot" style="background:var(--mustard)"></div><div><div class="tl-month">Dec 2024</div><div class="tl-txt">4 hectares of saltmarsh restored on the River Dart, Devon — blue carbon sequestration and flood protection benefits.</div></div></div>
+        </div>
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot" style="background:var(--green-dk)"></div><div><div class="tl-month">Jan 2025</div><div class="tl-txt">Duke of Cornwall visits Lower Blakemere Farm — one of 7 focus farms — to learn about regenerative farming practices.</div></div></div>
+          <div class="tl-item"><div class="tl-dot" style="background:var(--green-mid)"></div><div><div class="tl-month">Jan 2025</div><div class="tl-txt">12+ hectares of new woodland planted at Tregooden Farm, Cornwall — part of wider woodland creation programme.</div></div></div>
+          <div class="tl-item"><div class="tl-dot" style="background:var(--mustard)"></div><div><div class="tl-month">Jun 2024</div><div class="tl-txt">Duchy joins Homes for Nature initiative — bird-nesting bricks or boxes in all new homes from September 2024 onwards.</div></div></div>
+        </div>
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot" style="background:var(--green-dk)"></div><div><div class="tl-month">Mar 2025</div><div class="tl-txt">First Wistman's Wood saplings planted — doubling the size of one of Britain's oldest oak woodlands on Dartmoor.</div></div></div>
+          <div class="tl-item"><div class="tl-dot" style="background:var(--plum)"></div><div><div class="tl-month">Jul 2024</div><div class="tl-txt">Duke attends Groundswell regenerative agriculture festival with Duchy farmers from Scilly, Arrallas, Tyberton and Bradninch estates.</div></div></div>
+          <div class="tl-item"><div class="tl-dot" style="background:var(--green-mid)"></div><div><div class="tl-month">Ongoing</div><div class="tl-txt">800+ hectares Dartmoor peatland restored through South West Peatland Partnership. 49 properties retrofitted since 2019/20.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div id="tooltip" class="tooltip"></div>
+
+<div class="footer">
+  <div class="footer-txt">Duchy of Cornwall · Sustainability Data Analysis · Source: Integrated Impact Report 2025 & GHG Report 2023/24</div>
+  <div class="footer-txt" style="font-style:italic">All data sourced from published Duchy of Cornwall reports · GHG Protocol Corporate Standard · DEFRA emission factors</div>
+</div>
+
+<script>
+// Tab navigation
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    const page = document.getElementById(tab.dataset.page);
+    if(page) page.classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+// Tooltips
+const tip = document.getElementById('tooltip');
+document.querySelectorAll('.tip').forEach(el => {
+  el.addEventListener('mousemove', e => {
+    tip.textContent = el.dataset.tip;
+    tip.classList.add('show');
+    tip.style.left = `${Math.min(e.clientX+14, window.innerWidth-250)}px`;
+    tip.style.top = `${e.clientY+14}px`;
+  });
+  el.addEventListener('mouseleave', () => tip.classList.remove('show'));
+});
+
+// Animate progress bars on page load and tab switch
+function animateBars() {
+  document.querySelectorAll('.prog-fill, .act-bar-fill').forEach(bar => {
+    const w = bar.style.width;
+    bar.style.width = '0%';
+    setTimeout(() => bar.style.width = w, 100);
+  });
+}
+animateBars();
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => setTimeout(animateBars, 50));
+});
+</script>
+</body>
+</html>
