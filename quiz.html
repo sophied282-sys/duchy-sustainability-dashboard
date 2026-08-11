@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Us, Apparently — A Couples Quiz</title>
+<style>
+:root{
+  --pink:#FF6B9D;--pink-dk:#E8447A;--purple:#7C5CFF;--purple-dk:#5E3FE0;
+  --peach:#FFB86B;--cream:#FFF6EE;--ink:#2C1B3D;--ink-mid:#5B4B6E;--ink-muted:#9384A8;
+  --card:#FFFFFF;--good:#3FB88C;--bad:#FF6B6B;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  min-height:100vh;color:var(--ink);
+  background:linear-gradient(160deg,var(--pink) 0%,var(--purple) 55%,var(--purple-dk) 100%);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+}
+.wrap{width:100%;max-width:480px}
+.card{
+  background:var(--card);border-radius:24px;padding:32px 28px;
+  box-shadow:0 20px 60px rgba(44,27,61,0.35);
+  animation:pop 0.35s cubic-bezier(.2,1.4,.4,1) both;
+}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--pink-dk);margin-bottom:6px}
+h1{font-size:26px;font-weight:800;line-height:1.15;margin-bottom:10px}
+p.sub{color:var(--ink-mid);font-size:14.5px;line-height:1.55;margin-bottom:20px}
+input[type=text]{
+  width:100%;padding:14px 16px;border-radius:14px;border:2px solid #EDE4F5;
+  font-size:16px;font-family:inherit;color:var(--ink);background:var(--cream);
+  outline:none;transition:border-color 0.15s;
+}
+input[type=text]:focus{border-color:var(--purple)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:15px 18px;border:none;border-radius:14px;
+  font-size:15.5px;font-weight:700;font-family:inherit;cursor:pointer;
+  background:linear-gradient(135deg,var(--pink) 0%,var(--purple) 100%);color:#fff;
+  margin-top:16px;transition:transform 0.12s,box-shadow 0.12s;
+  box-shadow:0 8px 20px rgba(124,92,255,0.35);
+}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.btn.ghost{background:var(--cream);color:var(--ink-mid);box-shadow:none;border:2px solid #EDE4F5}
+.btn.small{padding:11px 14px;font-size:13.5px;margin-top:10px}
+.progress-track{height:6px;background:#EDE4F5;border-radius:4px;overflow:hidden;margin-bottom:22px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--purple));border-radius:4px;transition:width 0.35s ease}
+.q-count{font-size:12px;color:var(--ink-muted);font-weight:600;margin-bottom:4px}
+.q-text{font-size:19px;font-weight:800;line-height:1.35;margin-bottom:18px}
+.options{display:flex;flex-direction:column;gap:10px}
+.opt{
+  text-align:left;padding:14px 16px;border-radius:14px;border:2px solid #EDE4F5;
+  background:var(--cream);font-size:14.5px;font-weight:600;color:var(--ink);
+  cursor:pointer;transition:all 0.12s;font-family:inherit;
+}
+.opt:hover{border-color:var(--purple-lt,#C9BBF5);background:#F5EFFF}
+.opt.selected{border-color:var(--purple);background:linear-gradient(135deg,#F1ECFF,#FDEEF4);box-shadow:0 4px 12px rgba(124,92,255,0.18)}
+.opt.correct{border-color:var(--good);background:#E9FBF3}
+.opt.wrong{border-color:var(--bad);background:#FFEEEE}
+.opt .tag{float:right;font-size:11px;font-weight:800;letter-spacing:0.04em}
+.opt.correct .tag{color:var(--good)}
+.opt.wrong .tag{color:var(--bad)}
+.share-box{
+  display:flex;gap:8px;background:var(--cream);border:2px solid #EDE4F5;
+  border-radius:14px;padding:6px 6px 6px 14px;align-items:center;margin-top:6px;
+}
+.share-box input{border:none;background:transparent;padding:6px 0;font-size:13px;color:var(--ink-mid);flex:1;min-width:0}
+.share-box input:focus{border:none}
+.copy-btn{
+  flex-shrink:0;padding:9px 14px;border-radius:10px;border:none;
+  background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;
+}
+.result-hero{text-align:center;margin-bottom:20px}
+.result-score{font-size:52px;font-weight:900;background:linear-gradient(135deg,var(--pink),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.result-verdict{font-size:16px;font-weight:700;margin-top:6px}
+.review-item{padding:12px 0;border-bottom:1px solid #F1EAF9}
+.review-item:last-child{border-bottom:none}
+.review-q{font-size:12.5px;font-weight:700;color:var(--ink-mid);margin-bottom:5px}
+.review-line{display:flex;gap:6px;align-items:baseline;font-size:13.5px;flex-wrap:wrap}
+.review-note{font-size:12.5px;color:var(--ink-muted);margin-top:3px;font-style:italic}
+.pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:20px}
+.pill.match{background:#E9FBF3;color:var(--good)}
+.pill.miss{background:#FFEEEE;color:var(--bad)}
+.badge-name{display:inline-flex;align-items:center;gap:6px;background:var(--cream);border-radius:20px;padding:4px 12px 4px 4px;font-size:13px;font-weight:700;color:var(--ink-mid);margin-bottom:14px}
+.badge-name .dot{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple));display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800}
+.footer-link{display:block;text-align:center;margin-top:18px;font-size:12.5px;color:rgba(255,255,255,0.85);text-decoration:none;font-weight:600}
+.footer-link:hover{text-decoration:underline}
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="card" id="card"></div>
+  <a href="#" class="footer-link" id="restart-link">Start a totally new quiz</a>
+</div>
+
+<script>
+const QUESTIONS = [
+  {q:"Stranded on a desert island, you'd most likely:", o:["Panic and build a raft immediately","Try to befriend a coconut","Start rationing the snacks","Assume we'll be rescued by dinner"]},
+  {q:"Your idea of a perfect lazy Sunday:", o:["Never leaving the bed","A big messy cooking project","Doom-scrolling with snacks","Dragging everyone on a 'quick' walk"]},
+  {q:"Pick a chaotic superpower:", o:["Reading minds (badly)","Talking to animals (who talk back rudely)","Teleporting but only to the fridge","Turning invisible during arguments"]},
+  {q:"Most likely to cry at:", o:["A dog reunion video","A phone commercial","Nothing — built different","An IKEA parking lot after getting lost"]},
+  {q:"Your go-to move mid-argument:", o:["Dramatic silent treatment","Overly logical bullet points","Sudden nap","Ends it with a snack offering"]},
+  {q:"3am snack of choice:", o:["Cold pizza, no shame","Entire block of cheese","Cereal, dry, by the handful","Whatever's closest to the bed"]},
+  {q:"Villain origin story:", o:["Getting cut off in traffic","Wifi buffering at the worst moment","Someone chewing loudly nearby","Autocorrect ruining a text"]},
+  {q:"First lottery-win purchase:", o:["A ridiculous house upgrade","Flights, immediately, no plan","Something deeply impractical and fun","Paying off everyone we know"]},
+  {q:"Which pet would you come back as:", o:["A smug housecat","A golden retriever, obviously","A pigeon with main character energy","A very judgmental parrot"]},
+  {q:"Karaoke song you'd actually commit to:", o:["A power ballad, full drama","A song everyone forgot existed","Something wildly off-key on purpose","Refuses but sings loudest by verse two"]}
+];
+
+const state = {name:'', answers:[], mode:'welcome', partnerName:'', partnerAnswers:[], guesses:[]};
+const card = document.getElementById('card');
+
+function enc(obj){
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin=''; bytes.forEach(b=>bin+=String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function dec(str){
+  str = str.replace(/-/g,'+').replace(/_/g,'/');
+  while(str.length%4) str+='=';
+  const bin = atob(str);
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function initials(name){
+  return (name||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+}
+function linkFor(hashParam){
+  return location.origin + location.pathname + '#' + hashParam;
+}
+
+document.getElementById('restart-link').addEventListener('click', e=>{
+  e.preventDefault();
+  history.replaceState(null,'',location.pathname);
+  route();
+});
+
+function route(){
+  const hash = location.hash.slice(1);
+  if(hash.startsWith('p=')){
+    try{
+      const data = dec(hash.slice(2));
+      renderGuessIntro(data);
+      return;
+    }catch(e){}
+  }
+  if(hash.startsWith('r=')){
+    try{
+      const data = dec(hash.slice(2));
+      renderResults(data);
+      return;
+    }catch(e){}
+  }
+  renderWelcome();
+}
+
+function renderWelcome(){
+  const lastName = localStorage.getItem('cq_name') || '';
+  card.innerHTML = `
+    <div class="eyebrow">Boredom killer, engage</div>
+    <h1>Us, Apparently 💫</h1>
+    <p class="sub">A silly little quiz. You answer some questions about yourself, send your partner the link, and they try to guess what you picked. Then you find out how well you actually know each other.</p>
+    <div class="q-count">Your name</div>
+    <input type="text" id="name-input" placeholder="e.g. Sophie" value="${lastName}" maxlength="24">
+    <button class="btn" id="start-btn">Let's go →</button>
+  `;
+  const input = document.getElementById('name-input');
+  const btn = document.getElementById('start-btn');
+  const tryStart = ()=>{
+    const v = input.value.trim();
+    if(!v) { input.focus(); return; }
+    localStorage.setItem('cq_name', v);
+    state.name = v;
+    state.answers = [];
+    renderQuestion(0);
+  };
+  btn.addEventListener('click', tryStart);
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter') tryStart(); });
+  input.focus();
+}
+
+function renderQuestion(i){
+  if(i >= QUESTIONS.length){ renderShare(); return; }
+  const item = QUESTIONS[i];
+  const pct = Math.round((i/QUESTIONS.length)*100);
+  card.innerHTML = `
+    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="q-count">Question ${i+1} of ${QUESTIONS.length}</div>
+    <div class="q-text">${item.q}</div>
+    <div class="options" id="opts"></div>
+  `;
+  const opts = document.getElementById('opts');
+  item.o.forEach((text, idx)=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = text;
+    b.addEventListener('click', ()=>{
+      state.answers[i] = idx;
+      renderQuestion(i+1);
+    });
+    opts.appendChild(b);
+  });
+}
+
+function renderShare(){
+  const payload = enc({n: state.name, a: state.answers});
+  const link = linkFor('p=' + payload);
+  card.innerHTML = `
+    <div class="eyebrow">All done, ${escapeHtml(state.name)} 🎉</div>
+    <h1>Send this to your other half</h1>
+    <p class="sub">They'll try to guess what you picked for each question. No peeking at your answers until it's done.</p>
+    <div class="share-box">
+      <input type="text" id="link-field" readonly value="${link}">
+      <button class="copy-btn" id="copy-btn">Copy</button>
+    </div>
+    <button class="btn" id="native-share-btn">Share link 📤</button>
+    <button class="btn ghost small" id="handoff-btn">We're on one device — hand it over now</button>
+  `;
+  document.getElementById('copy-btn').addEventListener('click', ()=>{
+    const field = document.getElementById('link-field');
+    field.select();
+    navigator.clipboard?.writeText(link).catch(()=>{});
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(()=>btn.textContent='Copy', 1500);
+  });
+  document.getElementById('native-share-btn').addEventListener('click', async ()=>{
+    if(navigator.share){
+      try{ await navigator.share({title:'Us, Apparently', text:`Guess ${state.name}'s answers!`, url:link}); }catch(e){}
+    } else {
+      navigator.clipboard?.writeText(link).catch(()=>{});
+    }
+  });
+  document.getElementById('handoff-btn').addEventListener('click', ()=>{
+    history.pushState(null,'', '#p=' + payload);
+    renderGuessIntro({n: state.name, a: state.answers});
+  });
+}
+
+function renderGuessIntro(data){
+  state.partnerName = data.n;
+  state.partnerAnswers = data.a;
+  card.innerHTML = `
+    <div class="eyebrow">Incoming challenge</div>
+    <h1>Think you know ${escapeHtml(data.n)}?</h1>
+    <p class="sub">Guess how <strong>${escapeHtml(data.n)}</strong> answered each question. Your name first.</p>
+    <div class="q-count">Your name</div>
+    <input type="text" id="name-input" placeholder="e.g. Alex" maxlength="24">
+    <button class="btn" id="start-btn">Start guessing →</button>
+  `;
+  const input = document.getElementById('name-input');
+  const btn = document.getElementById('start-btn');
+  const tryStart = ()=>{
+    const v = input.value.trim();
+    if(!v) { input.focus(); return; }
+    state.name = v;
+    state.guesses = [];
+    renderGuessQuestion(0);
+  };
+  btn.addEventListener('click', tryStart);
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter') tryStart(); });
+  input.focus();
+}
+
+function renderGuessQuestion(i){
+  if(i >= QUESTIONS.length){ finishGuessing(); return; }
+  const item = QUESTIONS[i];
+  const pct = Math.round((i/QUESTIONS.length)*100);
+  card.innerHTML = `
+    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="q-count">Question ${i+1} of ${QUESTIONS.length} — what would ${escapeHtml(state.partnerName)} say?</div>
+    <div class="q-text">${item.q}</div>
+    <div class="options" id="opts"></div>
+  `;
+  const opts = document.getElementById('opts');
+  item.o.forEach((text, idx)=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = text;
+    b.addEventListener('click', ()=>{
+      state.guesses[i] = idx;
+      renderGuessQuestion(i+1);
+    });
+    opts.appendChild(b);
+  });
+}
+
+function finishGuessing(){
+  const payload = enc({n1: state.partnerName, a: state.partnerAnswers, n2: state.name, g: state.guesses});
+  history.pushState(null,'', '#r=' + payload);
+  renderResults({n1: state.partnerName, a: state.partnerAnswers, n2: state.name, g: state.guesses});
+}
+
+const VERDICTS = [
+  [0.8, "Basically the same person 🧠✨"],
+  [0.5, "Comfortably in sync 💞"],
+  [0.25, "Charmingly different 🎭"],
+  [0, "How are you two even together 😂"]
+];
+function verdictFor(ratio){
+  for(const [t,v] of VERDICTS) if(ratio >= t) return v;
+  return VERDICTS[VERDICTS.length-1][1];
+}
+
+function renderResults(data){
+  const {n1, a, n2, g} = data;
+  let score = 0;
+  const rows = QUESTIONS.map((item, i)=>{
+    const hit = a[i] === g[i];
+    if(hit) score++;
+    return `
+      <div class="review-item">
+        <div class="review-q">${item.q}</div>
+        <div class="review-line">
+          <span class="pill ${hit?'match':'miss'}">${hit?'MATCH':'MISS'}</span>
+          <span>${escapeHtml(n2)} guessed: <strong>${item.o[g[i]] ?? '—'}</strong></span>
+        </div>
+        ${hit ? '' : `<div class="review-note">${escapeHtml(n1)} actually said: "${item.o[a[i]]}"</div>`}
+      </div>
+    `;
+  }).join('');
+  const ratio = score / QUESTIONS.length;
+  const nextPayload = enc({n: n2, a: []});
+
+  card.innerHTML = `
+    <div class="result-hero">
+      <div class="result-score">${score}/${QUESTIONS.length}</div>
+      <div class="result-verdict">${verdictFor(ratio)}</div>
+      <p class="sub" style="margin-top:8px;margin-bottom:0">${escapeHtml(n2)} guessing ${escapeHtml(n1)}'s answers</p>
+    </div>
+    <div id="review"></div>
+    <button class="btn" id="flip-btn">Now let's guess ${escapeHtml(n2)} →</button>
+  `;
+  document.getElementById('review').innerHTML = rows;
+  document.getElementById('flip-btn').addEventListener('click', ()=>{
+    localStorage.setItem('cq_name', n2);
+    state.name = n2;
+    state.answers = [];
+    renderQuestion(0);
+  });
+}
+
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+route();
+window.addEventListener('hashchange', route);
+</script>
+</body>
+</html>
